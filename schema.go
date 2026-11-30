@@ -16,6 +16,7 @@ type schema struct {
 }
 
 type field struct {
+	key         string
 	parent      string
 	typ         string
 	required    bool
@@ -160,6 +161,7 @@ func addProperties(node omap, prefix, parent string, out map[string]field) {
 		}
 		description, _ := child.get(descriptionKey).(string)
 		out[name] = field{
+			key:         p.key,
 			parent:      parent,
 			typ:         typeLabel(child),
 			required:    slices.Contains(required, p.key),
@@ -239,7 +241,7 @@ func facts(typ string, enum []enumValue, def string, limits constraints) string 
 			parts = append(parts, key+" "+value)
 		}
 	}
-	return strings.Join(parts, ", ")
+	return escapeMarkdown(strings.Join(parts, ", "))
 }
 
 func withDescription(text, description string) string {

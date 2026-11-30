@@ -54,6 +54,7 @@ const (
 	contentSeparator    = " · "
 	partSeparator       = "\n\n"
 	listItemPrefix      = "- "
+	listIndent          = "  "
 	noValue             = "none"
 )
 
