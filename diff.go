@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strings"
 )
 
 func changes(base, head *view) []string {
@@ -131,7 +130,7 @@ func fieldChanges(base, head map[string]field) []string {
 		case !inBase:
 			added[name] = true
 			if !added[cur.parent] {
-				list = append(list, addedText(label+" added", cur)+nestedFields(head, name, 1))
+				list = append(list, addedText(label+" added", cur)+nestedFields(head, name))
 			}
 		case !inHead:
 			removed[name] = true
@@ -153,18 +152,17 @@ func addedText(label string, f field) string {
 	return withDescription(text, f.description)
 }
 
-func nestedFields(fields map[string]field, parent string, depth int) string {
-	var out strings.Builder
+func nestedFields(fields map[string]field, parent string) string {
+	var items []string
 	for _, path := range slices.Sorted(maps.Keys(fields)) {
-		child := fields[path]
-		if child.parent != parent {
-			continue
+		if child := fields[path]; child.parent == parent {
+			items = append(items, addedText("`"+child.key+"`", child)+nestedFields(fields, path))
 		}
-		out.WriteString("\n" + strings.Repeat(listIndent, depth) + listItemPrefix)
-		out.WriteString(addedText("`"+child.key+"`", child))
-		out.WriteString(nestedFields(fields, path, depth+1))
 	}
-	return out.String()
+	if len(items) == 0 {
+		return ""
+	}
+	return "\n" + indented(bulletList(items))
 }
 
 func typeChange(label, base, head string) []string {

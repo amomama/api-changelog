@@ -112,6 +112,10 @@ func bulletList(items []string) string {
 	return strings.Join(lines, "\n")
 }
 
+func indented(s string) string {
+	return listIndent + strings.ReplaceAll(s, "\n", "\n"+listIndent)
+}
+
 func jsonBlock(s string) string {
 	return jsonFenceStart + s + jsonFenceEnd
 }
