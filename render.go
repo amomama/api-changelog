@@ -54,6 +54,7 @@ const (
 	contentSeparator    = " · "
 	partSeparator       = "\n\n"
 	listItemPrefix      = "- "
+	listIndent          = "  "
 	noValue             = "none"
 )
 
@@ -109,6 +110,10 @@ func bulletList(items []string) string {
 		lines[i] = listItemPrefix + item
 	}
 	return strings.Join(lines, "\n")
+}
+
+func indented(s string) string {
+	return listIndent + strings.ReplaceAll(s, "\n", "\n"+listIndent)
 }
 
 func jsonBlock(s string) string {

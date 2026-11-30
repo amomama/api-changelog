@@ -54,13 +54,39 @@ var renderCases = []renderCase{
 		want: "",
 	},
 	{
-		name: "nested field added lists only the parent",
+		name: "nested field added lists its children",
 		base: swagger(`{"/pets":{"post":{"parameters":[{"name":"body","in":"body","schema":{"$ref":"#/definitions/Pet"}}],
 				"responses":{}}}}`, `{"Pet":{"type":"object","properties":{"name":{"type":"string"}}}}`),
 		head: swagger(`{"/pets":{"post":{"parameters":[{"name":"body","in":"body","schema":{"$ref":"#/definitions/Pet"}}],
 				"responses":{}}}}`, `{"Pet":{"type":"object","properties":{"name":{"type":"string"},
 				"owner":{"type":"object","properties":{"id":{"type":"integer"}}}}}}`),
-		want: "### POST /pets · changed\n\n- Request body: field `owner` added (object)",
+		want: "### POST /pets · changed\n\n- Request body: field `owner` added (object)\n  - `id` (integer)",
+	},
+	{
+		name: "array field added lists nested children by depth",
+		base: swagger(`{"/pets":{"get":{"responses":{"200":{"description":"OK","schema":{"$ref":"#/definitions/Pet"}}}}}}`,
+			`{"Pet":{"type":"object","properties":{"name":{"type":"string"}}}}`),
+		head: swagger(`{"/pets":{"get":{"responses":{"200":{"description":"OK","schema":{"$ref":"#/definitions/Pet"}}}}}}`,
+			`{"Pet":{"type":"object","properties":{"name":{"type":"string"},"owners":{"type":"array","items":
+				{"type":"object","properties":{"pet":{"type":"object","properties":{"name":{"type":"string"}}}}}}}}}`),
+		want: "### GET /pets · changed\n\n- Response `200`: field `owners` added (array&lt;object&gt;)\n" +
+			"  - `pet` (object)\n    - `name` (string)",
+	},
+	{
+		name: "added array of refs is escaped and lists its fields",
+		base: swagger(`{"/settings":{"put":{"parameters":[{"name":"body","in":"body",
+				"schema":{"$ref":"#/definitions/UpdateRequest"}}],"responses":{}}}}`,
+			`{"UpdateRequest":{"type":"object","properties":{"name":{"type":"string"}}}}`),
+		head: swagger(`{"/settings":{"put":{"parameters":[{"name":"body","in":"body",
+				"schema":{"$ref":"#/definitions/UpdateRequest"}}],"responses":{}}}}`,
+			`{"UpdateRequest":{"type":"object","properties":{"name":{"type":"string"},
+				"youtubeConfigs":{"type":"array","items":{"$ref":"#/definitions/YoutubeConfig"}}}},
+			"YoutubeConfig":{"type":"object","required":["customerIds","loginCustomerId","name"],"properties":{
+				"customerIds":{"type":"array","maxItems":5000,"minItems":1,"uniqueItems":true,"items":{"type":"string"}},
+				"loginCustomerId":{"type":"string"},"name":{"type":"string","maxLength":255}}}}`),
+		want: "### PUT /settings · changed\n\n- Request body: field `youtubeConfigs` added (array&lt;object&gt;)\n" +
+			"  - `customerIds` (array&lt;string&gt;, minItems 1, maxItems 5000, uniqueItems true)\n" +
+			"  - `loginCustomerId` (string)\n  - `name` (string, maxLength 255)",
 	},
 	{
 		name: "nested field removed lists only the parent",

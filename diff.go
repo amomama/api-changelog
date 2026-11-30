@@ -130,8 +130,7 @@ func fieldChanges(base, head map[string]field) []string {
 		case !inBase:
 			added[name] = true
 			if !added[cur.parent] {
-				text := label + " added (" + facts(cur.typ, cur.enum, cur.def, cur.constraints) + ")"
-				list = append(list, withDescription(text, cur.description))
+				list = append(list, addedText(label+" added", cur)+nestedFields(head, name))
 			}
 		case !inHead:
 			removed[name] = true
@@ -146,6 +145,24 @@ func fieldChanges(base, head map[string]field) []string {
 		}
 	}
 	return list
+}
+
+func addedText(label string, f field) string {
+	text := label + " (" + facts(f.typ, f.enum, f.def, f.constraints) + ")"
+	return withDescription(text, f.description)
+}
+
+func nestedFields(fields map[string]field, parent string) string {
+	var items []string
+	for _, path := range slices.Sorted(maps.Keys(fields)) {
+		if child := fields[path]; child.parent == parent {
+			items = append(items, addedText("`"+child.key+"`", child)+nestedFields(fields, path))
+		}
+	}
+	if len(items) == 0 {
+		return ""
+	}
+	return "\n" + indented(bulletList(items))
 }
 
 func typeChange(label, base, head string) []string {
